@@ -3,9 +3,9 @@ services:
     image: postgres:17
     restart: unless-stopped
     environment:
-      POSTGRES_USER: braintot
-      POSTGRES_PASSWORD: braintot
-      POSTGRES_DB: braintot
+      POSTGRES_USER: brainfade
+      POSTGRES_PASSWORD: brainfade
+      POSTGRES_DB: brainfade
     ports:
       - "5432:5432"
     volumes:

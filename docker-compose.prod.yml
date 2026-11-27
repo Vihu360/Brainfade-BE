@@ -3,7 +3,7 @@
 # Reads POSTGRES_PASSWORD from .env in this directory (never committed).
 # The API joins the existing `sehnai-net` network so the Caddy already serving ports
 # 80/443 on this server can proxy to it as `brainfade-api:4000`; the database stays on
-# Brain-tot's own private network. Sized small: the server has 1 GB of RAM.
+# Brainfade's own private network. Sized small: the server has 1 GB of RAM.
 name: brainfade
 
 services:
@@ -11,14 +11,14 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: braintot
+      POSTGRES_USER: brainfade
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: braintot
+      POSTGRES_DB: brainfade
     command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20"]
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U braintot -d braintot"]
+      test: ["CMD-SHELL", "pg_isready -U brainfade -d brainfade"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -31,7 +31,7 @@ services:
       target: build
     image: brainfade-be:build
     environment:
-      DATABASE_URL: postgresql://braintot:${POSTGRES_PASSWORD}@db:5432/braintot
+      DATABASE_URL: postgresql://brainfade:${POSTGRES_PASSWORD}@db:5432/brainfade
     command: ["npx", "prisma", "migrate", "deploy"]
     depends_on:
       db:
@@ -47,7 +47,7 @@ services:
     image: brainfade-be:latest
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://braintot:${POSTGRES_PASSWORD}@db:5432/braintot
+      DATABASE_URL: postgresql://brainfade:${POSTGRES_PASSWORD}@db:5432/brainfade
       API_PORT: "4000"
       NODE_OPTIONS: --max-old-space-size=128
     depends_on:

@@ -1,7 +1,7 @@
 {
-  "name": "brain-tot-server",
+  "name": "brainfade-server",
   "version": "1.0.0",
-  "description": "Brain-tot API: Node.js + Express + Prisma + Postgres",
+  "description": "Brainfade API: Node.js + Express + Prisma + Postgres",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",

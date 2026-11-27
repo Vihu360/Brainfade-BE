@@ -1,4 +1,4 @@
-# Brain-tot API image. `build` also runs migrations (it has the Prisma CLI);
+# Brainfade API image. `build` also runs migrations (it has the Prisma CLI);
 # `runtime` is the slim image that serves requests.
 
 FROM node:22-alpine AS build

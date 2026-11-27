@@ -18,4 +18,4 @@ app.use('/squads', squads);
 app.use(errorHandler);
 
 const port = Number(process.env.API_PORT ?? 4000);
-app.listen(port, () => console.log(`brain-tot api on http://localhost:${port}`));
+app.listen(port, () => console.log(`brainfade api on http://localhost:${port}`));

@@ -1,4 +1,4 @@
-// Brain-tot backend schema. Run `npm run db:migrate` after changing it.
+// Brainfade backend schema. Run `npm run db:migrate` after changing it.
 
 generator client {
   provider = "prisma-client"
