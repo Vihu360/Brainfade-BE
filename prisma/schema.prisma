@@ -12,10 +12,15 @@ datasource db {
 /// Anonymous account. On first launch the app generates a random 256-bit token and
 /// keeps it on the phone; the server stores only its SHA-256 hash. The token is sent
 /// as `Authorization: Bearer <token>` on every request.
+///
+/// deviceKeyHash: hash of a key the app derives from Android's per-app device ID, which
+/// survives uninstalling. A fresh install on the same phone registers with a new token
+/// and the same device key, and gets this account back. Deleted with the account.
 model User {
-  id          String   @id @default(uuid())
-  tokenHash   String   @unique
-  displayName String?
+  id            String   @id @default(uuid())
+  tokenHash     String   @unique
+  deviceKeyHash String?  @unique
+  displayName   String?
   createdAt   DateTime @default(now())
 
   stats       DailyStat[]
@@ -34,6 +39,10 @@ model DailyStat {
   watches   Int      @default(0)
   totalMs   Int      @default(0)
   skimScore Int      @default(0)
+  /// reels per app that day: { "com.google.android.youtube": 90, ... }
+  perApp    Json     @default("{}")
+  /// reels per local hour, 24 numbers (empty for days synced before this existed)
+  hours     Int[]    @default([])
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
