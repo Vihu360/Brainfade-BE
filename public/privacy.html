@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brainfade – Privacy Policy</title>
+<style>
+  body { font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d1b2e; max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  h2 { font-size: 19px; margin-top: 32px; }
+  .muted { color: #6b6880; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #e6e4ef; }
+  th { background: #f5f3fd; }
+</style>
+</head>
+<body>
+<!-- Published copy: server/public/privacy.html (served at /privacy). Keep the two the same. -->
+<h1>Brainfade Privacy Policy</h1>
+<p class="muted">Last updated: 28 November 2026</p>
+
+<p>Brainfade helps you notice and limit how many short videos ("reels") you scroll. This policy
+explains what the app reads, what it keeps, what it shares and how to delete it. In short: the
+app counts reels on your phone, never records what you watched, and only shares daily totals
+with squads you choose to join.</p>
+
+<h2>1. The Accessibility permission</h2>
+<p>Brainfade uses Android's Accessibility Service API. This is the app's core feature. It is how
+Brainfade counts reels, shows the live counter and shows the lock card when you reach your daily
+limit. With this permission, the app:</p>
+<ul>
+  <li><strong>Notices which app is in front.</strong> This is how it knows when you open or leave a
+    supported reel app: Instagram, YouTube, Facebook, Snapchat, TikTok, Moj, Josh, Chingari,
+    ShareChat and the X video player.</li>
+  <li><strong>Reads the screen layout of those reel apps only.</strong> It checks the names and
+    sizes of the views on screen, for example "a full-screen video player is showing", and scroll
+    positions. From this it tells when a new reel starts. It does not read or store messages,
+    captions, comments, usernames, search terms or the videos themselves.</li>
+  <li><strong>Checks for an ad label.</strong> On the reel on screen, it looks for a label such as
+    "Ad" or "Sponsored", so ads are not counted. Only a yes/no flag is kept, never the text.</li>
+  <li><strong>Takes a screenshot only for the lock card.</strong> When the lock card appears, the
+    app may take one screenshot of the reel screen. It shrinks and blurs it for the card's
+    background, keeps it in memory only, and discards it when the card closes. It is never saved
+    to storage or sent anywhere.</li>
+  <li><strong>Acts on your behalf in limited ways.</strong> When you tap "Close reels" on the lock
+    card, it presses Back or Home and pauses media playback.</li>
+</ul>
+<p>Brainfade does not use the Accessibility permission for anything else. Its data is not used
+for advertising, not sold, and not shared except as described in section 3.</p>
+
+<h2>2. Data stored on your phone</h2>
+<table>
+  <tr><th>Data</th><th>Why</th></tr>
+  <tr><td>For each reel: the app it was in, when it started, how long you stayed on it, and whether it was an ad</td><td>Your counts, charts, limit and brain health</td></tr>
+  <tr><td>Technical scroll measurements: time, app, view type, scroll position and distance</td><td>Telling a new reel from scrolling within one</td></tr>
+  <tr><td>Your settings: daily limit, strict mode, unlocks used today</td><td>Running the limit and unlock tasks</td></tr>
+  <tr><td>Step count and motion during an unlock task</td><td>Checking the task was done. Read only while the task is open; only the result is kept.</td></tr>
+  <tr><td>A random device token</td><td>Identifying your phone to the Brainfade server without an email or phone number</td></tr>
+</table>
+<p>"Reset all data" in Settings deletes the reel history and today's unlock state from your phone.</p>
+
+<h2>3. Data sent to the Brainfade server</h2>
+<p>The app works without an account. To make squads (friend groups) work, it sends the
+following to our server. All traffic is encrypted (HTTPS).</p>
+<ul>
+  <li><strong>The random device token and a user ID.</strong> These are created automatically.
+    There is no email, phone number or password.</li>
+  <li><strong>A device key.</strong> This is a one-way hash of the ID Android gives Brainfade on
+    your phone. It lets you get your account back if you uninstall and reinstall the app on the
+    same phone. The raw ID never leaves your phone, and the key is deleted with your account.</li>
+  <li><strong>A display name, if you set one.</strong> It is shown to members of your squads.</li>
+  <li><strong>Daily totals.</strong> For each day: number of reels, skips, skims and full watches,
+    total watch time, a skim score, how many reels were in each app, and how many in each hour of
+    the day. Individual reel times stay on your phone.</li>
+  <li><strong>Squads you create or join.</strong> The squad name, reel goal, invite code and
+    membership.</li>
+</ul>
+<p>Members of a squad can see each other's display name and daily reel count, skim score and
+time over the goal. Nobody else can see your data. We do
+not use advertising or analytics SDKs, and we do not sell or share data with third parties. The
+server runs on a cloud hosting provider that stores the data on our behalf.</p>
+
+<h2>4. Keeping and deleting data</h2>
+<p>Server data is kept while you use Brainfade, including after you uninstall the app, so a
+reinstall on the same phone gets your past days, name and squads back. To delete everything,
+use <strong>Settings → Delete my data</strong> in the app: it deletes your account, daily totals,
+squad memberships and device key from our server at once, and all Brainfade data on your phone.
+This can't be undone. If you no longer have the app, email us at the address below and we
+delete your data within 30 days. Uninstalling the app deletes the data on your phone only.</p>
+
+<h2>5. Children</h2>
+<p>Brainfade is not directed to children under 13 and does not knowingly collect their data.</p>
+
+<h2>6. Changes</h2>
+<p>If this policy changes, we will update the date above and, for important changes, tell you in
+the app.</p>
+
+<h2>7. Contact</h2>
+<p>Questions or deletion requests: <a href="mailto:vivekbarnwal360@gmail.com">vivekbarnwal360@gmail.com</a></p>
+</body>
+</html>
