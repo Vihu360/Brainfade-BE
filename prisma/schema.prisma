@@ -21,10 +21,11 @@ model User {
   tokenHash     String   @unique
   deviceKeyHash String?  @unique
   displayName   String?
-  createdAt   DateTime @default(now())
+  createdAt     DateTime @default(now())
 
-  stats       DailyStat[]
-  memberships SquadMember[]
+  stats         DailyStat[]
+  memberships   SquadMember[]
+  createdSquads Squad[]       @relation("SquadCreator")
 }
 
 /// One row per user per local calendar day. The phone computes the numbers
@@ -53,13 +54,19 @@ model DailyStat {
 
 /// "Squad brain": a few friends share one brain that takes damage when anyone overshoots.
 model Squad {
-  id         String   @id @default(uuid())
-  name       String
-  inviteCode String   @unique
-  reelGoal   Int      @default(50) // per member, per day
-  createdAt  DateTime @default(now())
+  id          String   @id @default(uuid())
+  name        String
+  inviteCode  String   @unique
+  reelGoal    Int      @default(50) // per member, per day
+  createdAt   DateTime @default(now())
+  /// Can rename the squad and change its goal. Passes to the longest-standing member when
+  /// the creator leaves.
+  createdById String?
 
-  members SquadMember[]
+  members   SquadMember[]
+  createdBy User?         @relation("SquadCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([createdById])
 }
 
 model SquadMember {

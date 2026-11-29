@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { hashToken, requireUser, TOKEN_RE, userIdOf } from '../auth.js';
 import { prisma } from '../db.js';
 import { daySchema, toDayString } from '../http.js';
+import { handOverSquads } from './squads.js';
 
 /** POST /users: public, the only unauthenticated write. */
 export const users = Router();
@@ -89,6 +90,8 @@ me.delete('/', async (req, res) => {
     ).map((m) => m.squadId);
     await tx.user.delete({ where: { id: userId } }); // cascades to stats and memberships
     if (squadIds.length) await tx.squad.deleteMany({ where: { id: { in: squadIds }, members: { none: {} } } });
+    // squads this account created, still with members: someone else takes over
+    await handOverSquads(tx, squadIds);
   });
   res.status(204).end();
 });

@@ -17,6 +17,31 @@ function inviteCode() {
   return Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
 }
 
+type Db = Pick<typeof prisma, 'squad' | 'squadMember'>;
+
+/**
+ * Squads whose creator is [leaving] (or gone, e.g. a deleted account) pass to their
+ * longest-standing member, so someone can always rename them and change the goal.
+ */
+export async function handOverSquads(db: Db, squadIds: string[], leaving?: string) {
+  if (squadIds.length === 0) return;
+  const orphans = await db.squad.findMany({
+    where: {
+      id: { in: squadIds },
+      OR: [{ createdById: null }, ...(leaving ? [{ createdById: leaving }] : [])],
+    },
+    select: { id: true },
+  });
+  for (const { id } of orphans) {
+    const next = await db.squadMember.findFirst({
+      where: { squadId: id, ...(leaving ? { userId: { not: leaving } } : {}) },
+      orderBy: [{ joinedAt: 'asc' }, { userId: 'asc' }],
+      select: { userId: true },
+    });
+    await db.squad.update({ where: { id }, data: { createdById: next?.userId ?? null } });
+  }
+}
+
 /**
  * Shared brain health for one day: every reel any member watches past the
  * goal damages everyone's brain. 0..100.
@@ -42,6 +67,7 @@ squads.post('/', async (req, res) => {
           name: body.name,
           reelGoal: body.reelGoal,
           inviteCode: inviteCode(),
+          createdById: userId,
           members: { create: { userId } },
         },
       });
@@ -121,6 +147,7 @@ squads.get('/:squadId', async (req, res) => {
     name: squad.name,
     inviteCode: squad.inviteCode,
     reelGoal: squad.reelGoal,
+    isCreator: squad.createdById === me,
     day: toDayString(date),
     health: squadHealth(
       members.map((m) => m.reels),
@@ -128,6 +155,38 @@ squads.get('/:squadId', async (req, res) => {
     ),
     maxMembers: MAX_MEMBERS,
     members,
+  });
+});
+
+/** Rename the squad or change its daily goal. Only its creator can. */
+squads.patch('/:squadId', async (req, res) => {
+  const { squadId } = z.object({ squadId: z.uuid() }).parse(req.params);
+  const body = z
+    .object({
+      name: z.string().trim().min(1).max(40).optional(),
+      reelGoal: z.number().int().min(5).max(1000).optional(),
+    })
+    .refine((b) => b.name !== undefined || b.reelGoal !== undefined, 'nothing_to_change')
+    .parse(req.body);
+  const userId = userIdOf(req);
+
+  const squad = await prisma.squad.findUnique({
+    where: { id: squadId },
+    select: { createdById: true, members: { where: { userId }, select: { userId: true } } },
+  });
+  // 404 for non-members, as above
+  if (!squad || squad.members.length === 0) throw new HttpError(404, 'squad_not_found');
+  if (squad.createdById !== userId) throw new HttpError(403, 'not_squad_creator');
+
+  const updated = await prisma.squad.update({
+    where: { id: squadId },
+    data: { name: body.name, reelGoal: body.reelGoal },
+  });
+  res.json({
+    id: updated.id,
+    name: updated.name,
+    inviteCode: updated.inviteCode,
+    reelGoal: updated.reelGoal,
   });
 });
 
@@ -139,5 +198,6 @@ squads.delete('/:squadId/members/me', async (req, res) => {
   if (removed.count === 0) throw new HttpError(404, 'squad_not_found');
   const left = await prisma.squadMember.count({ where: { squadId } });
   if (left === 0) await prisma.squad.delete({ where: { id: squadId } });
+  else await handOverSquads(prisma, [squadId], userId);
   res.json({ ok: true, deletedSquad: left === 0 });
 });
