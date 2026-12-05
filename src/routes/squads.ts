@@ -20,6 +20,15 @@ function inviteCode() {
 type Db = Pick<typeof prisma, 'squad' | 'squadMember'>;
 
 /**
+ * One squad per person: creating or joining is refused while the user is in a squad (they
+ * leave it first). Users who were already in several before this rule keep them.
+ */
+async function assertNotInSquad(userId: string) {
+  const inOne = await prisma.squadMember.findFirst({ where: { userId }, select: { squadId: true } });
+  if (inOne) throw new HttpError(409, 'already_in_squad');
+}
+
+/**
  * Squads whose creator is [leaving] (or gone, e.g. a deleted account) pass to their
  * longest-standing member, so someone can always rename them and change the goal.
  */
@@ -59,6 +68,7 @@ squads.post('/', async (req, res) => {
     })
     .parse(req.body);
   const userId = userIdOf(req);
+  await assertNotInSquad(userId);
 
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
@@ -94,7 +104,9 @@ squads.post('/join', async (req, res) => {
   const already = await prisma.squadMember.findUnique({
     where: { squadId_userId: { squadId: squad.id, userId } },
   });
+  // already in this one: joining again just opens it
   if (!already) {
+    await assertNotInSquad(userId);
     if (squad._count.members >= MAX_MEMBERS) throw new HttpError(409, 'squad_full');
     await prisma.squadMember.create({ data: { squadId: squad.id, userId } });
   }
@@ -200,4 +212,28 @@ squads.delete('/:squadId/members/me', async (req, res) => {
   if (left === 0) await prisma.squad.delete({ where: { id: squadId } });
   else await handOverSquads(prisma, [squadId], userId);
   res.json({ ok: true, deletedSquad: left === 0 });
+});
+
+/**
+ * Remove someone else from the squad. Only its creator can; leaving yourself is the route
+ * above. They can come back with the invite code, like anyone.
+ */
+squads.delete('/:squadId/members/:userId', async (req, res) => {
+  const { squadId, userId: target } = z
+    .object({ squadId: z.uuid(), userId: z.uuid() })
+    .parse(req.params);
+  const me = userIdOf(req);
+
+  const squad = await prisma.squad.findUnique({
+    where: { id: squadId },
+    select: { createdById: true, members: { where: { userId: me }, select: { userId: true } } },
+  });
+  // 404 for non-members, as above
+  if (!squad || squad.members.length === 0) throw new HttpError(404, 'squad_not_found');
+  if (squad.createdById !== me) throw new HttpError(403, 'not_squad_creator');
+  if (target === me) throw new HttpError(400, 'use_leave_to_remove_yourself');
+
+  const removed = await prisma.squadMember.deleteMany({ where: { squadId, userId: target } });
+  if (removed.count === 0) throw new HttpError(404, 'member_not_found');
+  res.json({ ok: true });
 });
