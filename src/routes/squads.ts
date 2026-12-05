@@ -125,7 +125,7 @@ squads.get('/:squadId', async (req, res) => {
       members: {
         include: {
           user: {
-            select: { id: true, displayName: true, stats: { where: { day: date }, take: 1 } },
+            select: { id: true, displayName: true, avatar: true, stats: { where: { day: date }, take: 1 } },
           },
         },
       },
@@ -144,6 +144,7 @@ squads.get('/:squadId', async (req, res) => {
       return {
         userId: m.user.id,
         displayName: m.user.displayName,
+        avatar: m.user.avatar,
         isMe: m.user.id === me,
         reels,
         skimScore: stat?.skimScore ?? 0,

@@ -9,7 +9,7 @@ import { handOverSquads } from './squads.js';
 /** POST /users: public, the only unauthenticated write. */
 export const users = Router();
 
-const publicUser = { id: true, displayName: true, createdAt: true } as const;
+const publicUser = { id: true, displayName: true, avatar: true, createdAt: true } as const;
 
 /**
  * Register this phone (idempotent: the same token always maps to the same user).
@@ -97,12 +97,22 @@ me.delete('/', async (req, res) => {
 });
 
 me.patch('/', async (req, res) => {
-  const { displayName } = z
-    .object({ displayName: z.string().trim().min(1).max(40) })
+  const body = z
+    .object({
+      displayName: z.string().trim().min(1).max(40).optional(),
+      // a preset icon key (the app owns the set, so new icons need no server change);
+      // null goes back to the initial
+      avatar: z
+        .string()
+        .regex(/^[a-z0-9-]{1,24}$/)
+        .nullable()
+        .optional(),
+    })
+    .refine((b) => b.displayName !== undefined || b.avatar !== undefined, 'nothing_to_update')
     .parse(req.body);
   const user = await prisma.user.update({
     where: { id: userIdOf(req) },
-    data: { displayName },
+    data: { displayName: body.displayName, avatar: body.avatar },
     select: publicUser,
   });
   res.json(user);

@@ -21,6 +21,9 @@ model User {
   tokenHash     String   @unique
   deviceKeyHash String?  @unique
   displayName   String?
+  /// The profile icon the user picked (a key from the app's preset set, e.g. "fox");
+  /// null = their initial on a colour.
+  avatar        String?
   createdAt     DateTime @default(now())
 
   stats         DailyStat[]
